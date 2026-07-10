@@ -33,7 +33,11 @@ class TestPackageImportable:
 
 
 class TestMainBanner:
-    """A2: `python -m shopbot` prints usage banner, exit 0."""
+    """A2: `python -m shopbot` shows CLI help listing all subcommands.
+
+    Layer 4 (FEAT-015) replaced the Layer-0 placeholder banner with the
+    click group: no-args prints group help to stderr with usage exit code 2.
+    """
 
     def test_banner_printed(self):
         result = subprocess.run(
@@ -42,8 +46,11 @@ class TestMainBanner:
             text=True,
             cwd=PROJECT_ROOT,
         )
-        assert result.returncode == 0, f"stderr: {result.stderr}"
-        assert "ShopBot v0.1.0" in result.stdout
+        assert result.returncode == 2, f"stderr: {result.stderr}"
+        assert "ShopBot" in result.stderr
+        assert "register" in result.stderr
+        assert "login" in result.stderr
+        assert "chat" in result.stderr
 
 
 # ---------------------------------------------------------------------------
