@@ -328,11 +328,69 @@ These features support the application lifecycle: seeding, maintenance, and idem
 
 ---
 
-## Layer 6: Developer Experience & Testing
+## Layer 6: Web Frontend Interface (REST API & UI)
+
+These features expose the ShopBot engine via HTTP and provide a modern web-based chat interface.
 
 ---
 
-### FEAT-018 — Test Infrastructure & Fixtures (`conftest.py`)
+### FEAT-018 — FastAPI Service Layer & REST Endpoints
+
+**Scope:** Implement a lightweight HTTP server using FastAPI to expose core authentication and chat functionality as JSON REST endpoints. The API acts as a bridge between the web frontend and the Python business logic.
+
+**Upstream Dependencies:** FEAT-004, FEAT-005, FEAT-014.
+
+**Functional Goals:**
+- [ ] Initialize FastAPI app with standard middleware (CORS, logging, error handling)
+- [ ] `POST /api/register` — accepts JSON `{"username": "...", "password": "..."}`, calls FEAT-004, returns `{"success": true, "user_id": ...}` or error
+- [ ] `POST /api/login` — accepts JSON `{"username": "...", "password": "..."}`, calls FEAT-005, returns `{"success": true, "token": "..."}` or error
+- [ ] `POST /api/chat` — accepts JSON `{"message": "...", "token": "..."}`, validates session (FEAT-006), calls FEAT-014, returns `{"success": true, "response": "..."}` or error
+- [ ] Secure token handling: tokens in request body (not cookies for this MVP)
+- [ ] Error responses include `{"success": false, "error": "...", "code": "..."}`
+- [ ] Rate limiting on auth endpoints (optional but recommended)
+- [ ] CORS configured for frontend origin
+- [ ] Request validation via Pydantic models
+- [ ] Runnable via `python -m uvicorn shopbot.api:app --reload` or custom CLI wrapper
+
+---
+
+### FEAT-019 — Responsive HTML/CSS Chat Interface
+
+**Scope:** Create a single-page chat application with a modern UI that mimics popular chat apps. The interface communicates with the FastAPI backend via `fetch()` and displays real-time conversation without page reloads.
+
+**Upstream Dependencies:** FEAT-018.
+
+**Functional Goals:**
+- [ ] `templates/index.html` — single-page app structure
+  - [ ] Fixed header with ShopBot branding and logout button
+  - [ ] Scrollable message container (center, full height minus header/footer)
+  - [ ] Fixed input bar at bottom with send button and input field
+  - [ ] Login/register forms shown before chat (toggle with button or route)
+- [ ] `static/styles.css` — responsive design
+  - [ ] Message bubbles: alternating left (user) / right (assistant) alignment
+  - [ ] User messages: light background, right-aligned
+  - [ ] Assistant messages: colored background (e.g., blue), left-aligned
+  - [ ] Input field spans full width at bottom, send button inline
+  - [ ] Mobile responsive: stack on small screens, adapt font sizes
+  - [ ] Dark mode support (optional but nice-to-have)
+- [ ] `static/app.js` — frontend logic
+  - [ ] `fetch()` calls to `/api/register`, `/api/login`, `/api/chat`
+  - [ ] On send: capture input, POST to `/api/chat` with current token
+  - [ ] Append user message to DOM immediately (optimistic UI)
+  - [ ] Show loading spinner / "ShopBot is thinking..." while API request pending
+  - [ ] Append assistant response to DOM when received
+  - [ ] Store token in `localStorage` for session persistence across page reloads
+  - [ ] Clear messages and reset UI on logout
+  - [ ] Handle API errors gracefully: display error message in chat or alert
+- [ ] No external CDN dependencies — inline all CSS and use vanilla JS (no jQuery, React, etc. for MVP)
+
+---
+
+## Layer 7: Developer Experience & Testing
+
+---
+
+### FEAT-020 — Test Infrastructure & Fixtures (`conftest.py`)
 
 **Scope:** Set up pytest fixtures for in-memory SQLite, sample data, and mock API clients. Every test file imports from here.
 
@@ -348,11 +406,11 @@ These features support the application lifecycle: seeding, maintenance, and idem
 
 ---
 
-### FEAT-019 — Auth Tests (`test_auth.py`)
+### FEAT-021 — Auth Tests (`test_auth.py`)
 
 **Scope:** Full test coverage for registration, login, and session validation — happy paths, error states, and boundary conditions.
 
-**Upstream Dependencies:** FEAT-018, FEAT-004, FEAT-005, FEAT-006.
+**Upstream Dependencies:** FEAT-020, FEAT-004, FEAT-005, FEAT-006.
 
 **Functional Goals:**
 - [ ] `test_register_user_success` — valid registration returns user_id
@@ -369,7 +427,7 @@ These features support the application lifecycle: seeding, maintenance, and idem
 
 ---
 
-### FEAT-020 — Database Tests (`test_db.py`)
+### FEAT-022 — Database Tests (`test_db.py`)
 
 **Scope:** Test schema initialization, query functions, constraint enforcement, and edge cases.
 
@@ -386,11 +444,11 @@ These features support the application lifecycle: seeding, maintenance, and idem
 
 ---
 
-### FEAT-021 — Tools Tests (`test_tools.py`)
+### FEAT-023 — Tools Tests (`test_tools.py`)
 
 **Scope:** Test every tool function — happy path, all error states, stock race conditions, order state transitions.
 
-**Upstream Dependencies:** FEAT-018, FEAT-013.
+**Upstream Dependencies:** FEAT-020, FEAT-013.
 
 **Functional Goals:**
 - [ ] `test_list_products` — returns catalog
@@ -415,11 +473,11 @@ These features support the application lifecycle: seeding, maintenance, and idem
 
 ---
 
-### FEAT-022 — Agent Loop Tests (`test_agent.py`)
+### FEAT-024 — Agent Loop Tests (`test_agent.py`)
 
 **Scope:** Test the agentic loop: tool dispatch routing, message construction, history persistence, error recovery, and truncation.
 
-**Upstream Dependencies:** FEAT-018, FEAT-014.
+**Upstream Dependencies:** FEAT-020, FEAT-014.
 
 **Functional Goals:**
 - [ ] `test_tool_dispatch_by_name` — correct function called for each tool name
@@ -442,6 +500,7 @@ FEAT-001 (Scaffold)
   │           │     └── FEAT-005 (Login)
   │           │           └── FEAT-006 (Session Validation)
   │           │                 └── FEAT-014 (Agent Loop) ──→ FEAT-015 (CLI) ──→ FEAT-016 (REPL)
+  │           │                                             └─→ FEAT-018 (FastAPI) ──→ FEAT-019 (Web UI)
   │           ├── FEAT-007 (Catalog)
   │           │     └── FEAT-008 (Place Order)
   │           │           ├── FEAT-009 (Order Status)
@@ -450,11 +509,11 @@ FEAT-001 (Scaffold)
   │           ├── FEAT-012 (Pydantic Models)
   │           ├── FEAT-013 (Tool Definitions) ←── (FEAT-007..011)
   │           └── FEAT-017 (Seed Data)
-  ├── FEAT-018 (Test Fixtures)
-  │     ├── FEAT-019 (Auth Tests)
-  │     ├── FEAT-020 (DB Tests)
-  │     ├── FEAT-021 (Tools Tests)
-  │     └── FEAT-022 (Agent Tests)
+  ├── FEAT-020 (Test Fixtures)
+  │     ├── FEAT-021 (Auth Tests)
+  │     ├── FEAT-022 (DB Tests)
+  │     ├── FEAT-023 (Tools Tests)
+  │     └── FEAT-024 (Agent Tests)
 ```
 
-Features within a layer can often be developed in parallel (e.g., FEAT-007 through FEAT-011 share FEAT-003 as a dependency but are independent of each other). The vertical slice (FEAT-001 → FEAT-003 → FEAT-007 → FEAT-008 → FEAT-012 → FEAT-013 → FEAT-014 → FEAT-015) produces a shippable "place an order via chat" MVP.
+Features within a layer can often be developed in parallel (e.g., FEAT-007 through FEAT-011 share FEAT-003 as a dependency but are independent of each other). The vertical slice (FEAT-001 → FEAT-003 → FEAT-007 → FEAT-008 → FEAT-012 → FEAT-013 → FEAT-014 → FEAT-015) produces a shippable "place an order via chat" MVP. Adding FEAT-018 and FEAT-019 enables the same core functionality via HTTP REST + web browser.
