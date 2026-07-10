@@ -126,8 +126,14 @@ def chat(token: str | None) -> None:
             sys.exit(1)
 
     result = validate_session(token)
-    if not result.get("valid"):
-        click.echo("Session expired or invalid. Please log in again.", err=True)
+    if not result.get("success"):
+        error = result.get("error", "unknown")
+        if error == "session_expired":
+            click.echo("Session expired. Please log in again.", err=True)
+        elif error == "session_not_found":
+            click.echo("Session not found. Please log in again.", err=True)
+        else:
+            click.echo("Session invalid. Please log in again.", err=True)
         sys.exit(1)
 
     _chat_repl(token, cast(int, result["user_id"]))

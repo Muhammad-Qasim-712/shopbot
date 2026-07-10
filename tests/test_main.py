@@ -390,7 +390,7 @@ class TestChatCommandEntry:
             mock_session_file.read_text.return_value = "saved-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"])
 
@@ -406,7 +406,7 @@ class TestChatCommandEntry:
             patch("shopbot.main._chat_repl") as mock_repl,
         ):
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             result = runner.invoke(
                 main, ["chat", "--token", "a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
             )
@@ -498,7 +498,7 @@ class TestChatCommandEntry:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             result = runner.invoke(main, ["chat"])
 
             assert result.exit_code == 0
@@ -527,7 +527,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "api_error"}
 
             result = runner.invoke(main, ["chat"], input="quit\n")
@@ -548,7 +548,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {
                 "success": True,
                 "response": "We have wireless mice available.",
@@ -574,7 +574,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             # Empty input, then quit
             result = runner.invoke(main, ["chat"], input="\n\nquit\n")
@@ -596,7 +596,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"], input="help\nquit\n")
 
@@ -625,7 +625,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"], input="quit\n")
 
@@ -645,7 +645,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"], input="exit\n")
 
@@ -665,7 +665,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"], input="bye\n")
 
@@ -685,7 +685,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             # Simulate Ctrl+C: input() raises KeyboardInterrupt
             with patch("builtins.input", side_effect=KeyboardInterrupt):
@@ -708,7 +708,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             # EOF behavior
             result = runner.invoke(main, ["chat"], input="")
@@ -729,7 +729,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             with patch("builtins.input", side_effect=KeyboardInterrupt):
                 result = runner.invoke(main, ["chat"])
@@ -750,7 +750,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {
                 "success": True,
                 "response": "I'll find you a gift!",
@@ -774,7 +774,7 @@ class TestREPLLoop:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": True, "response": "Processing..."}
 
             long_message = "a" * 10000
@@ -801,7 +801,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {
                 "success": True,
                 "response": "Here are the products available.",
@@ -827,7 +827,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             response_text = "Product: Wireless Mouse (USD $29.99) ✓"
             mock_process.return_value = {"success": True, "response": response_text}
 
@@ -849,7 +849,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "session_expired"}
 
             result = runner.invoke(main, ["chat"], input="What products do you have?\n")
@@ -871,7 +871,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "session_not_found"}
 
             result = runner.invoke(main, ["chat"], input="What products do you have?\n")
@@ -892,7 +892,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {
                 "success": False,
                 "error": "api_error",
@@ -918,7 +918,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "tool_error"}
 
             result = runner.invoke(main, ["chat"], input="Place order\nquit\n")
@@ -940,7 +940,7 @@ class TestResponseDisplay:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.side_effect = [
                 {"success": True, "response": "Response 1"},
                 {"success": True, "response": "Response 2"},
@@ -994,7 +994,7 @@ class TestSessionFileManagement:
             mock_session_file.read_text.return_value = "test-token-uuid"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"])
 
@@ -1054,7 +1054,7 @@ class TestSessionFileManagement:
             mock_session_file.read_text.return_value = "  test-token-uuid  \n"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"])
 
@@ -1189,7 +1189,7 @@ class TestErrorMessages:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "session_expired"}
 
             result = runner.invoke(main, ["chat"], input="What products?\n")
@@ -1212,7 +1212,7 @@ class TestErrorMessages:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {
                 "success": False,
                 "error": "api_error",
@@ -1240,7 +1240,7 @@ class TestErrorMessages:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "tool_error"}
 
             result = runner.invoke(main, ["chat"], input="Message\nquit\n")
@@ -1480,7 +1480,7 @@ class TestIntegration:
             mock_session_file.read_text.return_value = "test-token-uuid"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             result = runner.invoke(main, ["chat"], input="quit\n")
             assert result.exit_code == 0
@@ -1521,7 +1521,7 @@ class TestIntegration:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.side_effect = [
                 {"success": True, "response": "Response 1"},
                 {"success": True, "response": "Response 2"},
@@ -1547,7 +1547,7 @@ class TestIntegration:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
 
             with patch("builtins.input", side_effect=KeyboardInterrupt):
                 result = runner.invoke(main, ["chat"])
@@ -1584,7 +1584,7 @@ class TestIntegration:
             mock_session_file.read_text.return_value = "test-token"
             mock_path_cls.home.return_value.joinpath.return_value = mock_session_file
 
-            mock_validate.return_value = {"valid": True, "user_id": 1}
+            mock_validate.return_value = {"success": True, "user_id": 1}
             mock_process.return_value = {"success": False, "error": "session_expired"}
 
             result = runner.invoke(main, ["chat"], input="Message\n")
