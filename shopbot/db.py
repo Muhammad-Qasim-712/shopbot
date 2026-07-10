@@ -441,3 +441,89 @@ def update_order_status(
             c.commit()
     finally:
         _close_if_owned(c, owned)
+
+
+def update_order_quantity(
+    order_id: int,
+    quantity: int,
+    conn: sqlite3.Connection | None = None,
+) -> None:
+    """UPDATE quantity = ? WHERE id = ?.
+
+    Caller is responsible for ``BEGIN IMMEDIATE`` / ``COMMIT`` and stock
+    delta validation.
+    """
+    c, owned = _ensure_conn(conn)
+    try:
+        c.execute(
+            "UPDATE orders SET quantity = ? WHERE id = ?",
+            (quantity, order_id),
+        )
+        if owned:
+            c.commit()
+    finally:
+        _close_if_owned(c, owned)
+
+
+def search_products(
+    query: str,
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
+    """Return products whose name or description contains *query* (LIKE).
+
+    Caller is responsible for rejecting empty/whitespace-only queries before
+    calling this function. The *query* value is bound as a parameter — never
+    concatenated into the SQL string.
+    """
+    c, owned = _ensure_conn(conn)
+    try:
+        pattern = f"%{query}%"
+        rows = c.execute(
+            "SELECT id, name, price, stock_quantity, description"
+            " FROM products WHERE name LIKE ? OR description LIKE ?"
+            " ORDER BY id",
+            (pattern, pattern),
+        ).fetchall()
+        return [r for r in (_row_to_dict(rr) for rr in rows) if r is not None]
+    finally:
+        _close_if_owned(c, owned)
+
+
+def fetch_order_with_product(
+    order_id: int,
+    conn: sqlite3.Connection | None = None,
+) -> dict[str, Any] | None:
+    """Return order dict joined with the product name, or *None*."""
+    c, owned = _ensure_conn(conn)
+    try:
+        row = c.execute(
+            "SELECT orders.id, orders.user_id, orders.product_id,"
+            " products.name AS product_name, orders.quantity,"
+            " orders.status, orders.created_at"
+            " FROM orders JOIN products ON orders.product_id = products.id"
+            " WHERE orders.id = ?",
+            (order_id,),
+        ).fetchone()
+        return _row_to_dict(row)
+    finally:
+        _close_if_owned(c, owned)
+
+
+def fetch_orders_by_user_with_product(
+    user_id: int,
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
+    """Return a user's orders joined with product name, newest first."""
+    c, owned = _ensure_conn(conn)
+    try:
+        rows = c.execute(
+            "SELECT orders.id, orders.user_id, orders.product_id,"
+            " products.name AS product_name, orders.quantity,"
+            " orders.status, orders.created_at"
+            " FROM orders JOIN products ON orders.product_id = products.id"
+            " WHERE orders.user_id = ? ORDER BY orders.id DESC",
+            (user_id,),
+        ).fetchall()
+        return [r for r in (_row_to_dict(rr) for rr in rows) if r is not None]
+    finally:
+        _close_if_owned(c, owned)
