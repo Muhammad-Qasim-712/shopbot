@@ -84,3 +84,10 @@ SESSION_MAX_AGE_HOURS: int = 24
 LLM_MODEL: str = "gpt-4o"
 LLM_MAX_TOKENS: int = 1024
 MESSAGE_HISTORY_LIMIT: int = 20
+
+# ---------------------------------------------------------------------------
+# Web API constants (Layer 6: FEAT-018)
+# ---------------------------------------------------------------------------
+
+FRONTEND_ORIGIN: str = _get_optional("SHOPBOT_FRONTEND_ORIGIN", "http://localhost:8000")
+MAX_BODY_SIZE_BYTES: int = 16_384

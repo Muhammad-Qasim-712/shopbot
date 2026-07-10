@@ -267,6 +267,24 @@ def update_session_activity(
         _close_if_owned(c, owned)
 
 
+def delete_session(
+    token: str,
+    conn: sqlite3.Connection | None = None,
+) -> None:
+    """Delete a single session row by token.
+
+    A DELETE matching zero rows (unknown/already-removed token) is not an
+    error — the desired end state ("this token is not valid") already holds.
+    """
+    c, owned = _ensure_conn(conn)
+    try:
+        c.execute("DELETE FROM sessions WHERE token = ?", (token,))
+        if owned:
+            c.commit()
+    finally:
+        _close_if_owned(c, owned)
+
+
 def delete_expired_sessions(
     max_age_hours: int | None = None,
     conn: sqlite3.Connection | None = None,

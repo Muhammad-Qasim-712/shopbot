@@ -20,6 +20,7 @@ from shopbot.db import (
     fetch_user_by_username,
     insert_session,
     fetch_session,
+    delete_session,
 )
 
 # ---------------------------------------------------------------------------
@@ -259,6 +260,21 @@ def validate_session(
     finally:
         if owned:
             conn.close()
+
+
+def logout_user(
+    token: str,
+    conn: sqlite3.Connection | None = None,
+) -> dict[str, object]:
+    """Revoke a session by deleting its row. Unconditionally idempotent.
+
+    Always returns {"success": True} — an unknown, expired, or
+    already-logged-out token trivially satisfies the caller's intent
+    ("this token must not be valid anymore"), and reporting a distinction
+    would leak whether a token ever existed. See Layer_6.md §2.3.4.
+    """
+    delete_session(token, conn=conn)
+    return {"success": True}
 
 
 def delete_expired_sessions(

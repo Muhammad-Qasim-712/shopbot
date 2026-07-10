@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopBot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Auth view: hidden by default; checkAuthOnLoad() reveals it when no
+       token is stored. Neither view is visible before app.js runs. -->
+  <section id="auth-view" class="hidden">
+    <div class="auth-card">
+      <h1>ShopBot</h1>
+      <p id="auth-error" class="auth-error" role="alert"></p>
+
+      <form id="login-form">
+        <h2>Log in</h2>
+        <label>
+          Username
+          <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password"
+                 autocomplete="current-password" required>
+        </label>
+        <button type="submit">Log in</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <h2>Create account</h2>
+        <label>
+          Username
+          <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password"
+                 autocomplete="new-password" required>
+        </label>
+        <button type="submit">Register</button>
+      </form>
+
+      <button id="auth-toggle" type="button">
+        Need an account? Register
+      </button>
+    </div>
+  </section>
+
+  <!-- Chat view: hidden by default; revealed when a token is held. -->
+  <section id="chat-view" class="hidden">
+    <header id="chat-header">
+      <span class="brand">ShopBot</span>
+      <button id="logout-button" type="button">Log out</button>
+    </header>
+
+    <main id="message-list" aria-live="polite"></main>
+
+    <div id="typing-indicator" class="hidden">ShopBot is thinking...</div>
+
+    <footer id="chat-input-bar">
+      <input id="message-input" type="text"
+             placeholder="Ask ShopBot about products or orders"
+             autocomplete="off">
+      <button id="send-button" type="button">Send</button>
+    </footer>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -98,6 +98,28 @@ def sample_session_token(sample_session: dict) -> str:
 
 
 @pytest.fixture
+def expired_session_token(in_memory_db: sqlite3.Connection, sample_user: dict) -> str:
+    """A session token whose last_used_at is 25h old.
+
+    Fails ``validate_session``'s 24h sliding-window check (see
+    ``test_auth.py::test_validate_session_expired``). Used by Layer 6 API
+    tests to exercise the ``session_expired`` path on ``POST /api/chat``
+    without mocking ``process_message``'s internals.
+    """
+    import uuid
+
+    conn = in_memory_db
+    token = str(uuid.uuid4())
+    conn.execute(
+        "INSERT INTO sessions (token, user_id, last_used_at)"
+        " VALUES (?, ?, datetime('now', '-25 hours'))",
+        (token, sample_user["id"]),
+    )
+    conn.commit()
+    return token
+
+
+@pytest.fixture
 def temp_sessions_dir(tmp_path: Path) -> Path:
     """A temporary directory for session file persistence tests (Layer 3+)."""
     sessions_dir = tmp_path / "sessions"

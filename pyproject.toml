@@ -12,6 +12,8 @@ dependencies = [
     "bcrypt",
     "click",
     "pydantic",
+    "fastapi",
+    "uvicorn",
 ]
 
 [project.optional-dependencies]
@@ -22,6 +24,12 @@ dev = [
     "pytest",
     "pytest-cov",
 ]
+
+[tool.setuptools]
+# templates/ and static/ live at the repo root (Layer 6 frontend assets);
+# declare the package explicitly so flat-layout auto-discovery doesn't
+# refuse to build with "multiple top-level packages discovered".
+packages = ["shopbot"]
 
 [tool.black]
 line-length = 88
