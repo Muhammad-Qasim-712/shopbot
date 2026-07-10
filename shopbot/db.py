@@ -67,9 +67,18 @@ def get_connection(db_path: Path | str | None = None) -> sqlite3.Connection:
     - WAL journal mode: ``PRAGMA journal_mode=WAL``
     - Foreign keys: ``PRAGMA foreign_keys=ON``
     - Row factory: ``sqlite3.Row`` (dict-like access)
+
+    For in-memory databases (``:memory:``), uses a shared cache URI
+    so multiple connections see the same database (required for
+    concurrency tests).
     """
     path = Path(db_path) if db_path else DB_PATH
-    conn = sqlite3.connect(str(path))
+    # Use shared in-memory database URI for :memory: to allow
+    # multiple connections to see the same database
+    if str(path) == ":memory:":
+        conn = sqlite3.connect("file::memory:?cache=shared", uri=True)
+    else:
+        conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
