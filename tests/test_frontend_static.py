@@ -259,7 +259,7 @@ class TestFrontendBehaviorRequiresJsTestRunner:
             "project's toolchain; see docs/specs/Layer_6.md §6.6 item 7"
         )
     )
-    def test_send_button_and_message_input_disabled_during_send_and_reenabled_after_settle(
+    def test_send_button_and_message_input_disabled_during_send_and_reenabled_after_settle(  # noqa: E501
         self,
     ): ...
 
@@ -317,7 +317,7 @@ class TestFrontendBehaviorRequiresJsTestRunner:
             "project's toolchain; see docs/specs/Layer_6.md §6.6 item 15"
         )
     )
-    def test_auth_toggle_disabled_through_register_login_chain_reenabled_after_login_settles(
+    def test_auth_toggle_disabled_through_register_login_chain_reenabled_after_login_settles(  # noqa: E501
         self,
     ): ...
 
@@ -327,7 +327,7 @@ class TestFrontendBehaviorRequiresJsTestRunner:
             "project's toolchain; see docs/specs/Layer_6.md §6.6 item 16"
         )
     )
-    def test_session_expired_preserves_unsent_message_text_in_input_before_hiding_chat_view(
+    def test_session_expired_preserves_unsent_message_text_in_input_before_hiding_chat_view(  # noqa: E501
         self,
     ): ...
 

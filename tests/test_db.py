@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Module-level guard: set OPENROUTER_API_KEY so config imports succeed
 # ---------------------------------------------------------------------------
