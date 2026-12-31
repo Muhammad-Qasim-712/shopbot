@@ -274,6 +274,10 @@ TOOL_MAP: dict[str, Callable[..., Any]] = {
     "modify_order": modify_order,
 }
 
+# Tools that change an order. The agent loop runs them only after the customer
+# has seen the details and replied (see ``agent._needs_confirmation``).
+CONFIRM_TOOLS = {"place_order", "cancel_order", "modify_order"}
+
 USER_ID_TOOLS = {
     "place_order",
     "get_order",

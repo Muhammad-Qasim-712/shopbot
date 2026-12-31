@@ -87,6 +87,15 @@ def _validate_password(password: str, username: str) -> str | None:
     return None
 
 
+def _password_bytes(password: str) -> bytes:
+    """Encode a password for bcrypt, which only uses the first 72 bytes.
+
+    Recent bcrypt releases raise ValueError for longer input instead of
+    ignoring the rest, so cut it here, the same way for hashing and checking.
+    """
+    return password.encode("utf-8")[:72]
+
+
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
@@ -120,7 +129,7 @@ def register_user(
 
     # Hash password with bcrypt
     password_hash = bcrypt.hashpw(
-        password.encode("utf-8"), bcrypt.gensalt(rounds=BCRYPT_COST)
+        _password_bytes(password), bcrypt.gensalt(rounds=BCRYPT_COST)
     ).decode("utf-8")
 
     # Insert user (handles own transaction if conn is None)
@@ -163,7 +172,7 @@ def login_user(
     # Verify password
     try:
         if not bcrypt.checkpw(
-            password.encode("utf-8"), user["password_hash"].encode("utf-8")
+            _password_bytes(password), user["password_hash"].encode("utf-8")
         ):
             return {"success": False, "error": "invalid_credentials"}
     except (ValueError, TypeError):

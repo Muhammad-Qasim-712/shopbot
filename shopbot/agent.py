@@ -26,7 +26,7 @@ from shopbot.config import (
     OPENROUTER_API_KEY,
     SESSIONS_DIR,
 )
-from shopbot.tools import TOOL_DEFINITIONS, TOOL_MAP, USER_ID_TOOLS
+from shopbot.tools import CONFIRM_TOOLS, TOOL_DEFINITIONS, TOOL_MAP, USER_ID_TOOLS
 
 MAX_TOOL_ITERATIONS = 10
 
@@ -35,8 +35,11 @@ SYSTEM_PROMPT = (
     "place orders, check order status, cancel orders, and modify orders. "
     "Use the available tools to perform actions. Be concise and helpful. "
     "Always confirm with the user before placing, cancelling, or modifying "
-    "orders. You must only use the tools provided to you. Do not attempt to "
-    "access any other functions or data."
+    "orders. To do this, call the tool once: nothing changes yet and it "
+    "returns confirmation_required. Show the user the details and ask. Only "
+    "if they agree, call it again with exactly the same values. You must "
+    "only use the tools provided to you. Do not attempt to access any "
+    "other functions or data."
 )
 
 client = OpenAI(api_key=OPENROUTER_API_KEY, base_url=OPENAI_BASE_URL)
@@ -170,6 +173,65 @@ def _truncate_history(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
+# Confirmation of order changes
+# ---------------------------------------------------------------------------
+
+
+def _action_key(name: str, arguments: dict[str, Any]) -> str:
+    """Identify one exact action: the tool plus the values it was given."""
+    return json.dumps([name, arguments], sort_keys=True)
+
+
+def _parse_arguments(raw: str) -> dict[str, Any] | None:
+    """Decode the model's tool arguments; None if they are not a JSON object."""
+    try:
+        value = json.loads(raw or "{}")
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _pending_actions(history: list[dict[str, Any]]) -> set[str]:
+    """Actions that the latest exchange asked the customer to confirm.
+
+    Only the exchange just before the new message counts, so an old request
+    cannot be confirmed later by accident.
+    """
+    start = max(
+        (i for i, msg in enumerate(history) if msg.get("role") == "user"),
+        default=len(history),
+    )
+    calls: dict[str, str] = {}
+    pending: set[str] = set()
+    for msg in history[start:]:
+        for call in msg.get("tool_calls") or []:
+            arguments = _parse_arguments(call["function"]["arguments"])
+            if arguments is not None:
+                calls[call["id"]] = _action_key(call["function"]["name"], arguments)
+        if msg.get("role") == "tool" and msg.get("tool_call_id") in calls:
+            if '"error": "confirmation_required"' in str(msg.get("content")):
+                pending.add(calls[msg["tool_call_id"]])
+    return pending
+
+
+def _needs_confirmation(
+    name: str, arguments: dict[str, Any], confirmed: set[str]
+) -> bool:
+    """True if this order change must wait for the customer's next message.
+
+    A confirmation is used up by the call that relies on it, so one "yes"
+    can never place the same order twice.
+    """
+    if name not in CONFIRM_TOOLS:
+        return False
+    key = _action_key(name, arguments)
+    if key in confirmed:
+        confirmed.remove(key)
+        return False
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Agentic loop
 # ---------------------------------------------------------------------------
 
@@ -198,7 +260,7 @@ def process_message(user_message: str, session_token: str) -> dict[str, Any]:
     )
 
     try:
-        final_text = _run_loop(messages, user_id)
+        final_text = _run_loop(messages, user_id, _pending_actions(history))
     except _ApiError as e:
         return {"success": False, "error": "api_error", "details": e.details}
 
@@ -210,7 +272,7 @@ def process_message(user_message: str, session_token: str) -> dict[str, Any]:
     return {"success": True, "response": final_text}
 
 
-def _run_loop(messages: list[dict[str, Any]], user_id: int) -> str:
+def _run_loop(messages: list[dict[str, Any]], user_id: int, confirmed: set[str]) -> str:
     """Drive the tool-call loop until a terminal finish_reason or the
     iteration cap is hit. Mutates *messages* in place."""
     for _ in range(MAX_TOOL_ITERATIONS):
@@ -218,7 +280,7 @@ def _run_loop(messages: list[dict[str, Any]], user_id: int) -> str:
         choice = response.choices[0]
 
         if choice.finish_reason == "tool_calls":
-            _dispatch_tool_calls(messages, choice, user_id)
+            _dispatch_tool_calls(messages, choice, user_id, confirmed)
         elif choice.finish_reason == "stop":
             return str(choice.message.content)
         elif choice.finish_reason == "length":
@@ -238,6 +300,7 @@ def _dispatch_tool_calls(
     messages: list[dict[str, Any]],
     choice: Any,
     user_id: int,
+    confirmed: set[str],
 ) -> None:
     """Append the assistant tool_calls message and each tool result to
     *messages*."""
@@ -259,29 +322,9 @@ def _dispatch_tool_calls(
     messages.append(assistant_msg)
 
     for tool_call in choice.message.tool_calls:
-        kwargs = json.loads(tool_call.function.arguments)
-        if tool_call.function.name in USER_ID_TOOLS:
-            kwargs["user_id"] = user_id
-
-        try:
-            tool_fn = TOOL_MAP[tool_call.function.name]
-            sig = inspect.signature(tool_fn)
-            filtered_kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-            result = tool_fn(**filtered_kwargs)
-        except KeyError:
-            result = {
-                "success": False,
-                "error": f"Unknown tool: {tool_call.function.name}",
-            }
-        except pydantic.ValidationError as e:
-            result = {
-                "success": False,
-                "error": "validation_error",
-                "details": str(e),
-            }
-        except TypeError as e:
-            result = {"success": False, "error": "tool_error", "details": str(e)}
-
+        result = _run_tool(
+            tool_call.function.name, tool_call.function.arguments, user_id, confirmed
+        )
         messages.append(
             {
                 "role": "tool",
@@ -289,3 +332,35 @@ def _dispatch_tool_calls(
                 "content": json.dumps(result),
             }
         )
+
+
+def _run_tool(name: str, raw_arguments: str, user_id: int, confirmed: set[str]) -> Any:
+    """Run one tool call and return its result, or an error dict."""
+    arguments = _parse_arguments(raw_arguments)
+    if arguments is None:
+        return {
+            "success": False,
+            "error": "invalid_arguments",
+            "details": "Tool arguments must be a valid JSON object.",
+        }
+    if _needs_confirmation(name, arguments, confirmed):
+        return {
+            "success": False,
+            "error": "confirmation_required",
+            "action": name,
+            "values": arguments,
+        }
+
+    kwargs = dict(arguments)
+    if name in USER_ID_TOOLS:
+        kwargs["user_id"] = user_id
+    try:
+        tool_fn = TOOL_MAP[name]
+        sig = inspect.signature(tool_fn)
+        return tool_fn(**{k: v for k, v in kwargs.items() if k in sig.parameters})
+    except KeyError:
+        return {"success": False, "error": f"Unknown tool: {name}"}
+    except pydantic.ValidationError as e:
+        return {"success": False, "error": "validation_error", "details": str(e)}
+    except TypeError as e:
+        return {"success": False, "error": "tool_error", "details": str(e)}
