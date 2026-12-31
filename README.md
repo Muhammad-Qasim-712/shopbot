@@ -4,6 +4,17 @@ An AI shopping assistant that customers talk to in plain language. They can brow
 
 This is the first version, built for a single shop. A WhatsApp version for several shops is planned.
 
+## Screenshots
+
+![Finding a product and placing an order after confirming it](docs/images/chat-order.png)
+
+<p>
+  <img src="docs/images/sign-up.png" alt="Creating an account" width="58%">
+  <img src="docs/images/phone-dark.png" alt="Checking and cancelling an order on a phone in dark mode" width="27%">
+</p>
+
+These show the real app with the sample products. The AI's replies were scripted for the pictures, so a real model will word things differently.
+
 ## How it works
 
 1. The customer sends a message.
@@ -53,3 +64,7 @@ There is no payment step and no limit on requests, so do not put it online as it
 ## Built with
 
 Python, FastAPI, SQLite, Pydantic, the OpenAI SDK through OpenRouter, HTML, CSS and JavaScript. Developed with Claude Code from the layered specifications in [docs/specs](docs/specs).
+
+## Licence
+
+[MIT](LICENSE)
