@@ -20,6 +20,7 @@ dependencies = [
 dev = [
     "black",
     "flake8",
+    "httpx",
     "mypy",
     "pytest",
     "pytest-cov",

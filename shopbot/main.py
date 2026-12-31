@@ -6,6 +6,7 @@ from typing import cast
 
 import click
 
+from shopbot import db
 from shopbot.agent import process_message
 from shopbot.auth import login_user, register_user, validate_session
 
@@ -16,7 +17,7 @@ def main() -> None:
 
     Register a new account, log in, or start an interactive shopping session.
     """
-    pass
+    db.init_db()  # creates the database on first use
 
 
 @main.command()

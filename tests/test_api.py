@@ -254,7 +254,7 @@ class TestLoginEndpoint:
         assert data["success"] is False
         assert data["error"] == "invalid_credentials"
 
-    def test_login_nonexistent_username_returns_401_invalid_credentials_same_as_wrong_password(
+    def test_login_nonexistent_username_returns_401_invalid_credentials_same_as_wrong_password(  # noqa: E501
         self, in_memory_db
     ):
         # Arrange
@@ -560,7 +560,7 @@ class TestCorsAndMiddleware:
     # Per spec §2.5, the default FRONTEND_ORIGIN is http://localhost:8000.
     ALLOWED_ORIGIN = "http://localhost:8000"
 
-    def test_options_preflight_to_chat_from_allowed_origin_returns_200_with_cors_headers(
+    def test_options_preflight_to_chat_from_allowed_origin_returns_200_with_cors_headers(  # noqa: E501
         self, in_memory_db
     ):
         # Act

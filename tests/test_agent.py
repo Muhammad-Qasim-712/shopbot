@@ -230,10 +230,13 @@ class TestToolDispatch:
         ):
             client.chat.completions.create.side_effect = [
                 _tool_call_response("place_order", {"product_id": 1, "quantity": 2}),
+                _stop_response("Shall I place it?"),
+                _tool_call_response("place_order", {"product_id": 1, "quantity": 2}),
                 _stop_response("Order placed."),
             ]
-            # Act
+            # Act — order changes run only after the customer replies
             process_message("order 2 mice", TOKEN)
+            process_message("yes", TOKEN)
         # Assert
         assert recorded == {"product_id": 1, "quantity": 2, "user_id": 42}
 

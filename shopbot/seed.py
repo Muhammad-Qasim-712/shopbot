@@ -5,7 +5,6 @@ import sys
 
 from shopbot.db import get_connection, init_db
 
-
 SAMPLE_PRODUCTS = [
     {
         "name": "Wireless Mouse",

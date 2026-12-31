@@ -9,8 +9,9 @@ lives here — see ``docs/specs/Layer_6.md`` §2.1's layering rule.
 import time
 import traceback
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Awaitable, Callable, MutableMapping
+from typing import Any, AsyncIterator, Awaitable, Callable, MutableMapping
 
 from fastapi import FastAPI, Request, Response
 from fastapi.encoders import jsonable_encoder
@@ -19,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from shopbot import db
 from shopbot.agent import process_message
 from shopbot.auth import login_user, logout_user, register_user
 from shopbot.config import FRONTEND_ORIGIN, MAX_BODY_SIZE_BYTES
@@ -32,7 +34,15 @@ __all__ = [
     "register_user",
 ]
 
-app = FastAPI(title="ShopBot API", version="1.0")
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Create the database on first start, so sign-up works straight away."""
+    db.init_db()
+    yield
+
+
+app = FastAPI(title="ShopBot API", version="1.0", lifespan=_lifespan)
 
 # Frontend assets live at the repo root (Layer_6.md §8.1), not inside the
 # package, so anchor paths at this file's parent's parent.

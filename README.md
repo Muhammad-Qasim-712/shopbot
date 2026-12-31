@@ -1,93 +1,55 @@
 # ShopBot
 
-AI Shopping Assistant — a CLI-based conversational agent powered by the OpenAI API
-via OpenRouter. Users browse products, place orders, check status, modify orders,
-and cancel orders through a stateful terminal agent.
+An AI shopping assistant that customers talk to in plain language. They can browse products, place orders, check an order, change it or cancel it, from a web page or the terminal.
 
-## Quick Start
+This is the first version, built for a single shop. A WhatsApp version for several shops is planned.
 
-```bash
-# 1. Create and activate a virtual environment
+## How it works
+
+1. The customer sends a message.
+2. The AI model chooses one of eight tools, such as `search_products` or `place_order`.
+3. Ordinary Python code checks the request and updates the database.
+4. The model explains the result to the customer.
+
+The model never touches the database directly.
+
+## What keeps it safe
+
+- **Orders stay private.** The user's ID comes from the login session, never from the AI model, so nobody can reach another customer's order by asking.
+- **You always confirm.** An order is placed, changed or cancelled only after the customer has seen the details and replied. The code enforces this, not only the prompt.
+- **No overselling.** The stock check and the order happen in one database transaction.
+- **Passwords** are stored as bcrypt hashes, and sessions expire after 24 hours without use.
+
+## Run it
+
+You need Python 3.12 or newer and an [OpenRouter](https://openrouter.ai) API key. In PowerShell:
+
+```powershell
 python -m venv .venv
-source .venv/bin/activate   # Linux/Mac
-.venv\Scripts\activate      # Windows
-
-# 2. Install the package and dev dependencies
+.venv\Scripts\activate
 pip install -e .
+$env:OPENROUTER_API_KEY="your-key"
+python -m shopbot.seed
+python -m uvicorn shopbot.api:app --port 8000
+```
+
+`python -m shopbot.seed` adds eight sample products. Run it once.
+
+Then open <http://127.0.0.1:8000>, create an account and start chatting.
+
+To use the terminal instead, run `python -m shopbot --help`.
+
+## Tests
+
+```powershell
 pip install -e ".[dev]"
-
-# 3. Set your OpenRouter API key
-export OPENROUTER_API_KEY=sk-or-v1-...
-
-# 4. Run the CLI
-python -m shopbot --help
+python -m pytest
 ```
 
-## Running the Web App
+## Known limits
 
-ShopBot includes a FastAPI-powered web interface for a modern browsing experience.
+There is no payment step and no limit on requests, so do not put it online as it is.
 
-### Quick Start (One Command)
+## Built with
 
-```bash
-# Ensure OPENROUTER_API_KEY is set
-export OPENROUTER_API_KEY=sk-or-v1-...
-
-# Start the web server
-python -m uvicorn shopbot.api:app --host 127.0.0.1 --port 8000 --reload
-```
-
-Then open your browser to: **http://127.0.0.1:8000**
-
-### Step-by-Step Guide
-
-1. **Set the API Key** (one-time per terminal session):
-   ```bash
-   export OPENROUTER_API_KEY=sk-or-v1-your-key-here
-   ```
-
-2. **Navigate to project directory**:
-   ```bash
-   cd /path/to/shopbot
-   ```
-
-3. **Start the FastAPI server**:
-   ```bash
-   python -m uvicorn shopbot.api:app --host 127.0.0.1 --port 8000 --reload
-   ```
-
-4. **Open in browser**:
-   - Visit: http://127.0.0.1:8000
-   - Or auto-open (on Windows): `start http://127.0.0.1:8000`
-
-### Server Options
-
-| Option | Purpose |
-|--------|---------|
-| `--host 127.0.0.1` | Runs on localhost (accessible only from your machine) |
-| `--port 8000` | Uses port 8000 (configurable in `config.py`) |
-| `--reload` | Auto-restarts on code changes (development mode) |
-
-### Stop the Server
-
-Press `CTRL+C` in the terminal where the server is running.
-
-### Development Features
-
-- **Hot reload**: Code changes automatically restart the server
-- **Static files**: Served from `static/` directory
-- **API documentation**: Visit http://127.0.0.1:8000/docs for interactive Swagger UI
-- **Database**: Uses SQLite at `~/.shopbot/shopbot.db`
-
-### Web App Features
-
-Register an account, log in, and interact with the AI shopping assistant:
-- Browse products
-- Place orders
-- Check order status
-- Modify orders
-- Cancel orders
-
-## Project Status
-
-Under active development. See `docs/specs/` for the layered feature specification.
+Python, FastAPI, SQLite, Pydantic, the OpenAI SDK through OpenRouter, HTML, CSS and JavaScript. Developed with Claude Code from the layered specifications in [docs/specs](docs/specs).
